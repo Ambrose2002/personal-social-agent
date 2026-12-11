@@ -1,0 +1,23 @@
+name: Verify Stillroom
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check repository hygiene
+        run: python3 scripts/check-repository.py
+      - name: Test privacy and approval rules
+        run: swift test
+      - name: Build the native app
+        run: ./scripts/build-app.sh
+      - name: Verify app signature and privacy description
+        run: |
+          codesign --verify --deep --strict build/Stillroom.app
+          plutil -lint build/Stillroom.app/Contents/Info.plist
